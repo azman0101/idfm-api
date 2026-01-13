@@ -65,6 +65,7 @@ class IDFMApi:
                         url,
                         response._body,
                     )
+                    raise RequestError(response.status, response._body)
                 resp = (await response.json())["Siri"]["ServiceDelivery"]
                 if "GeneralMessageDelivery" in resp:
                     resp = resp["GeneralMessageDelivery"][0]
@@ -114,7 +115,7 @@ class IDFMApi:
                         url,
                         response._body,
                     )
-                    return None
+                    raise RequestError(response.status, response._body)
 
                 return await response.json()
 
@@ -297,3 +298,14 @@ class UnknownIdentifierException(Exception):
     """
 
     pass
+
+
+class RequestError(Exception):
+    """
+    Exception raised when the API returns an error status code
+    """
+
+    def __init__(self, code, body):
+        self.code = code
+        self.body = body
+        super().__init__(f"Error {code} while fetching information - {body}")
